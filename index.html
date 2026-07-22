@@ -187,24 +187,36 @@ let dark = false;
 
 // Check if she typed the correct name
 function checkName() {
-    const input = document.getElementById("nameInput").value.trim().toLowerCase();
+    const nameInput = document.getElementById("nameInput");
+    if (!nameInput) {
+        console.error("checkName: #nameInput element not found");
+        return;
+    }
+    const input = nameInput.value.trim().toLowerCase();
     if(input === "montasir") {
         // Hide overlay with fade
-        document.getElementById("nameOverlay").style.opacity = 0;
-        setTimeout(() => {
-            document.getElementById("nameOverlay").style.display = "none";
-        }, 1000);
+        const overlay = document.getElementById("nameOverlay");
+        if (overlay) {
+            overlay.style.opacity = 0;
+            setTimeout(() => {
+                overlay.style.display = "none";
+            }, 1000);
+        }
 
         // Show video, content, and dark button
-        document.getElementById("bgVideo").style.display = "block";
-        document.querySelector(".darkToggle").style.display = "block";
+        const video = document.getElementById("bgVideo");
+        if (video) video.style.display = "block";
+        const darkBtn = document.querySelector(".darkToggle");
+        if (darkBtn) darkBtn.style.display = "block";
 
         // Show main box with entrance animation
         const box = document.querySelector(".box");
-        box.style.display = "block";
-        setTimeout(() => {
-            box.classList.add("show");
-        }, 100);
+        if (box) {
+            box.style.display = "block";
+            setTimeout(() => {
+                box.classList.add("show");
+            }, 100);
+        }
 
         // Start music
         startMusic();
@@ -214,20 +226,40 @@ function checkName() {
 }
 
 function startMusic() {
-    if (!musicPlayed) {
-        document.getElementById("bgMusic").play();
+    if (musicPlayed) return;
+    const music = document.getElementById("bgMusic");
+    if (!music) {
+        console.error("startMusic: #bgMusic element not found");
+        return;
+    }
+    const playPromise = music.play();
+    // play() returns a Promise that can reject (e.g. browser autoplay
+    // policies). Handle the rejection instead of letting it surface as an
+    // unhandled promise rejection, and keep musicPlayed false so playback
+    // can be retried on a later user gesture.
+    if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+            .then(() => { musicPlayed = true; })
+            .catch((err) => {
+                console.warn("Background music could not start automatically:", err);
+            });
+    } else {
         musicPlayed = true;
     }
 }
 
 function yesClick() {
-    document.getElementById("result").innerHTML =
-    "💖 13 January was the beginning of our forever, Hridita 💍❤️";
+    const result = document.getElementById("result");
+    if (result) {
+        result.innerHTML =
+        "💖 13 January was the beginning of our forever, Hridita 💍❤️";
+    }
     createHearts();
 }
 
 function moveNo() {
     let btn = document.getElementById("noBtn");
+    if (!btn) return;
     btn.style.position = "absolute";
     btn.style.left = Math.random() * 80 + "vw";
     btn.style.top = Math.random() * 80 + "vh";
