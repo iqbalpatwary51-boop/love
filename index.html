@@ -185,18 +185,38 @@
 let musicPlayed = false;
 let dark = false;
 
+// --- Shared utilities ---
+
+// Element lookup by id.
+const byId = (id) => document.getElementById(id);
+
+// Random float in the range [min, min + range).
+const rand = (min, range) => min + Math.random() * range;
+
+// Spawn a single floating heart and auto-remove it after its lifetime.
+function spawnHeart({ emoji, minSize, sizeRange, minDuration, durationRange, lifetime }) {
+    const heart = document.createElement("div");
+    heart.className = "bgHeart";
+    heart.innerHTML = emoji;
+    heart.style.left = rand(0, 100) + "vw";
+    heart.style.fontSize = rand(minSize, sizeRange) + "px";
+    heart.style.animationDuration = rand(minDuration, durationRange) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), lifetime);
+}
+
 // Check if she typed the correct name
 function checkName() {
-    const input = document.getElementById("nameInput").value.trim().toLowerCase();
+    const input = byId("nameInput").value.trim().toLowerCase();
     if(input === "montasir") {
         // Hide overlay with fade
-        document.getElementById("nameOverlay").style.opacity = 0;
+        byId("nameOverlay").style.opacity = 0;
         setTimeout(() => {
-            document.getElementById("nameOverlay").style.display = "none";
+            byId("nameOverlay").style.display = "none";
         }, 1000);
 
         // Show video, content, and dark button
-        document.getElementById("bgVideo").style.display = "block";
+        byId("bgVideo").style.display = "block";
         document.querySelector(".darkToggle").style.display = "block";
 
         // Show main box with entrance animation
@@ -215,22 +235,22 @@ function checkName() {
 
 function startMusic() {
     if (!musicPlayed) {
-        document.getElementById("bgMusic").play();
+        byId("bgMusic").play();
         musicPlayed = true;
     }
 }
 
 function yesClick() {
-    document.getElementById("result").innerHTML =
+    byId("result").innerHTML =
     "💖 13 January was the beginning of our forever, Hridita 💍❤️";
     createHearts();
 }
 
 function moveNo() {
-    let btn = document.getElementById("noBtn");
+    let btn = byId("noBtn");
     btn.style.position = "absolute";
-    btn.style.left = Math.random() * 80 + "vw";
-    btn.style.top = Math.random() * 80 + "vh";
+    btn.style.left = rand(0, 80) + "vw";
+    btn.style.top = rand(0, 80) + "vh";
 }
 
 function toggleDark() {
@@ -241,27 +261,23 @@ function toggleDark() {
 // Hearts on click YES
 function createHearts() {
     for (let i = 0; i < 45; i++) {
-        let heart = document.createElement("div");
-        heart.className = "bgHeart";
-        heart.innerHTML = "❤️";
-        heart.style.left = Math.random() * 100 + "vw";
-        heart.style.fontSize = (18 + Math.random() * 28) + "px";
-        heart.style.animationDuration = (4 + Math.random() * 3) + "s";
-        document.body.appendChild(heart);
-        setTimeout(() => heart.remove(), 7000);
+        spawnHeart({
+            emoji: "❤️",
+            minSize: 18, sizeRange: 28,
+            minDuration: 4, durationRange: 3,
+            lifetime: 7000,
+        });
     }
 }
 
 // Continuous floating hearts in background
 setInterval(() => {
-    let heart = document.createElement("div");
-    heart.className = "bgHeart";
-    heart.innerHTML = "💖";
-    heart.style.left = Math.random() * 100 + "vw";
-    heart.style.fontSize = (10 + Math.random() * 20) + "px";
-    heart.style.animationDuration = (5 + Math.random() * 5) + "s";
-    document.body.appendChild(heart);
-    setTimeout(() => heart.remove(), 10000);
+    spawnHeart({
+        emoji: "💖",
+        minSize: 10, sizeRange: 20,
+        minDuration: 5, durationRange: 5,
+        lifetime: 10000,
+    });
 }, 500);
 
 </script>
